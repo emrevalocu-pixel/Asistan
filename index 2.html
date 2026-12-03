@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kişisel Asistan</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#f4f5fa;--sf:#fff;--tx:#151a2d;--mu:#6b7280;--bd:#e4e7ee;--pr:#4f46e5;--on:#fff;--soft:#eef0ff;--ok:#059669;--er:#dc2626;--wa:#d97706}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--sf:#151b2e;--tx:#e8eaf3;--mu:#98a1b8;--bd:#263049;--pr:#8b93ff;--on:#0b1020;--soft:#1e2447}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.logo{font-weight:700;font-size:17px}.logo b{color:var(--pr)}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.no{border-color:var(--wa);color:var(--wa)}
+main{flex:1;min-height:0;position:relative}
+.view{display:none;position:absolute;inset:0;overflow:auto;padding:18px 16px 28px}
+.view.on{display:block}
+#v-chat.on{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.wrap{max-width:860px;margin:0 auto}
+nav{display:flex;background:var(--sf);border-top:1px solid var(--bd);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:7px 2px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:10px;cursor:pointer}
+nav button span{font-size:20px;line-height:1.2}
+nav button.on{color:var(--pr);background:var(--soft);font-weight:600}
+h2{margin:0 0 4px;font-size:22px}h3{margin:18px 0 6px;font-size:16px}h4{margin:10px 0 2px}
+p{margin:6px 0}.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok)}.er{color:var(--er)}
+.b{background:var(--pr);color:var(--on);border:0;border-radius:11px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+.b:disabled{opacity:.5}.b.g{background:var(--sf);color:var(--tx);border:1px solid var(--bd);font-weight:500}.b.s{padding:6px 11px;font-size:13px}
+input,textarea{width:100%;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:11px 12px;font:inherit;font-size:16px;margin:4px 0}
+input:focus,textarea:focus{outline:2px solid var(--pr);outline-offset:-1px}
+label{font-size:13px;font-weight:600}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.card.prop{border-left:4px solid var(--pr)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+.step{display:flex;gap:12px}.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pr);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.step .c{flex:1;min-width:0}
+/* chat */
+#log{flex:1;overflow:auto;padding:16px}
+.u{display:flex;justify-content:flex-end;margin:10px 0}.u div{background:var(--pr);color:var(--on);padding:9px 14px;border-radius:16px 16px 4px 16px;max-width:86%;white-space:pre-wrap}
+.a{margin:12px 0;max-width:100%;overflow-wrap:anywhere}
+#f{display:flex;gap:8px;padding:10px 12px;background:var(--sf);border-top:1px solid var(--bd)}#f input{margin:0}
+.chips2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.chips2 button{text-align:left;line-height:1.35}
+.hero{text-align:center;padding-top:34px}.hero .big{font-size:46px}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border-top:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}th{background:var(--bg);font-size:12px;color:var(--mu)}
+.scroll{max-height:340px;overflow:auto;border:1px solid var(--bd);border-radius:10px}.xs{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.col{border-radius:14px;padding:10px;background:var(--sf);border:1px solid var(--bd)}
+.col.k{border-top:4px solid #ef4444}.col.y{border-top:4px solid #f59e0b}.col.t{border-top:4px solid #10b981}
+.it{background:var(--bg);border-radius:10px;padding:9px;margin:8px 0}
+.badge{border-radius:99px;padding:1px 9px;font-size:11px;font-weight:700}
+.Yüksek{background:#fee2e2;color:#b91c1c}.Orta{background:#fef3c7;color:#b45309}.Düşük{background:var(--bd);color:var(--mu)}
+li{margin-left:20px;list-style:disc}a{color:var(--pr)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>✦</b> Kişisel Asistan</div>
+  <div class="chips"><button class="chip no" id="cG">Google: bağlı değil</button><button class="chip no" id="cK">Gemini: anahtar yok</button></div>
+</header>
+
+<main>
+  <section class="view on" id="v-chat">
+    <div id="log"></div>
+    <form id="f"><input id="q" placeholder="Örn: Ayşe'ye toplantı maili at" autocomplete="off" enterkeyhint="send"><button class="b" id="send">Gönder</button></form>
+  </section>
+
+  <section class="view" id="v-drive"><div class="wrap">
+    <h2>📁 Drive Düzenleyici</h2>
+    <p class="mu">Ana dizindeki dosyalar taranır, yapay zekayla Dersler / Projeler / Faturalar / Kişisel olarak sınıflandırılır ve <code>YYYY-AA-GG_Kategori_DosyaAdi</code> biçiminde adlandırılır. Sen onaylamadan hiçbir şey değişmez.</p>
+    <button class="b" id="scan">Drive’ı tara ve plan oluştur</button>
+    <div id="drv"></div>
+  </div></section>
+
+  <section class="view" id="v-cls"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2>🎓 Classroom</h2><button class="b g s" id="clsr">Yenile</button></div>
+    <div id="cls"><p class="mu">Yüklemek için “Yenile”ye bas.</p></div>
+  </div></section>
+
+  <section class="view" id="v-mail"><div class="wrap">
+    <h2>✉️ Gmail</h2>
+    <button class="b" id="sum">Günlük yönetici özeti oluştur</button>
+    <div id="sumo"></div>
+    <h3>Komutla e-posta yaz</h3>
+    <input id="cmd" placeholder="Hocaya ödev teslimi hakkında nazik bir mail yaz">
+    <button class="b" id="draft">Taslak yaz</button>
+    <div id="dro"></div>
+  </div></section>
+
+  <section class="view" id="v-set"><div class="wrap">
+    <h2>⚙️ Kurulum</h2>
+    <p class="mu">Anahtarlar yalnızca bu cihazdaki tarayıcı hafızasında durur, hiçbir sunucuya gönderilmez.</p>
+
+    <div class="card step"><div class="n">1</div><div class="c">
+      <b>Bu sayfanın adresini Google’a tanıt</b>
+      <p class="mu">Google Cloud → Google Auth Platform → Clients → istemcin → <b>Authorized JavaScript origins</b> → Add URI. Aşağıdaki adresi aynen ekle (sonunda “/” ve yol olmasın) ve Save’e bas.</p>
+      <div class="row"><code id="origin"></code><button class="b g s" id="copyOrigin">Kopyala</button></div>
+      <p id="originWarn" class="mu"></p>
+    </div></div>
+
+    <div class="card step"><div class="n">2</div><div class="c">
+      <b>Google Client ID</b>
+      <input id="cid" placeholder="123456-abc.apps.googleusercontent.com" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="row"><button class="b s" id="tG">Kaydet ve Google’a bağlan</button><span id="gRes" class="mu"></span></div>
+    </div></div>
+
+    <div class="card step"><div class="n">3</div><div class="c">
+      <b>Gemini API anahtarı</b>
+      <input id="key" type="password" placeholder="AIza..." autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label>Model (boş bırakırsan otomatik seçilir)</label>
+      <input id="mdl" placeholder="gemini-3.8-flash" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="row"><button class="b s" id="tK">Kaydet ve test et</button><span id="kRes" class="mu"></span></div>
+    </div></div>
+
+    <div class="card">
+      <b>Hata olursa</b>
+      <ul class="mu">
+        <li><code>origin_mismatch</code>: 1. adımdaki adres Cloud’daki kayıtla birebir aynı değil.</li>
+        <li><code>access_denied</code>: Audience → Test users listesine giriş yaptığın Gmail adresini ekle.</li>
+        <li><code>API has not been used</code>: Drive, Classroom, Gmail API’lerinden biri etkin değil.</li>
+        <li>Pop-up açılmıyorsa Safari ayarlarında bu site için açılır pencerelere izin ver.</li>
+      </ul>
+      <button class="b g s" id="reset">Kayıtlı ayarları ve oturumu sil</button>
+    </div>
+  </div></section>
+</main>
+
+<nav>
+  <button data-t="chat" class="on"><span>💬</span>Asistan</button>
+  <button data-t="drive"><span>📁</span>Drive</button>
+  <button data-t="cls"><span>🎓</span>Classroom</button>
+  <button data-t="mail"><span>✉️</span>Gmail</button>
+  <button data-t="set"><span>⚙️</span>Kurulum</button>
+</nav>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const sess={get(k){try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
+let cfg=store.get('cfg',{}),tok=sess.get('tok'),me={name:'',email:''};
+
+const SCOPES=['openid','email','profile',
+ 'https://www.googleapis.com/auth/drive',
+ 'https://www.googleapis.com/auth/classroom.courses.readonly',
+ 'https://www.googleapis.com/auth/classroom.coursework.me.readonly',
+ 'https://www.googleapis.com/auth/classroom.announcements.readonly',
+ 'https://www.googleapis.com/auth/classroom.student-submissions.me.readonly',
+ 'https://www.googleapis.com/auth/gmail.readonly',
+ 'https://www.googleapis.com/auth/gmail.send'].join(' ');
+
+/* ================= Arayüz yardımcıları ================= */
+function tab(t){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t))}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function md(t){t=esc(t);
+ t=t.replace(/((?:^\|.*\|[ \t]*\n?)+)/gm,b=>{const r=b.trim().split('\n').filter(l=>!/^\|[\s:|-]+\|$/.test(l));return '<div class="xs"><table>'+r.map((l,i)=>'<tr>'+l.replace(/^\||\|\s*$/g,'').split('|').map(c=>`<${i?'td':'th'}>${c.trim()}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table></div>'});
+ return t.replace(/^### (.*)$/gm,'<h4>$1</h4>').replace(/^#{1,2} (.*)$/gm,'<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[*-] (.*)$/gm,'<li>$1</li>').replace(/\n/g,'<br>')}
+function busy(b,on,t){if(on){b._t=b.textContent;b.textContent=t||'Çalışıyor…'}else if(b._t)b.textContent=b._t;b.disabled=on}
+const fmt=iso=>iso?new Date(iso).toLocaleString('tr-TR',{day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'}):'Teslim tarihi yok';
+const errBox=e=>`<p class="er">⚠️ ${esc(e.message||e)}</p>`;
+
+function chips(){
+ const G=$('#cG'),K=$('#cK');
+ if(tokValid()&&me.email){G.className='chip ok';G.textContent='Google: '+me.email}
+ else if(cfg.cid){G.className='chip no';G.textContent='Google: bağlan'}
+ else{G.className='chip no';G.textContent='Google: kurulum gerek'}
+ K.className='chip '+(cfg.key?'ok':'no');K.textContent=cfg.key?'Gemini: hazır':'Gemini: anahtar yok';
+}
+$('#cG').onclick=()=>{cfg.cid?connect().catch(e=>alert(e.message)):tab('set')};
+$('#cK').onclick=()=>tab('set');
+
+/* ================= Google kimlik doğrulama ================= */
+const tokValid=()=>!!tok&&Date.now()<tok.exp;
+let tc=null,tcCid='',pend=null,loginP=null;
+function hint(code,desc){
+ const m={origin_mismatch:'Bu sayfanın adresi Google Cloud’da kayıtlı değil. Kurulum → 1. adımdaki adresi “Authorized JavaScript origins”e ekleyin.',access_denied:'Erişim reddedildi. Audience → Test users listesine bu Gmail adresini ekleyin.',invalid_client:'Client ID hatalı. Kurulum sekmesinden tekrar kontrol edin.'};
+ return new Error(m[code]||('Google giriş hatası: '+code+(desc?' – '+desc:'')))}
+function login(){
+ return new Promise((res,rej)=>{
+  if(!cfg.cid)return rej(new Error('Önce Kurulum sekmesinden Client ID’yi girin.'));
+  if(!(window.google&&google.accounts&&google.accounts.oauth2))return rej(new Error('Google giriş betiği yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.'));
+  if(!tc||tcCid!==cfg.cid){tcCid=cfg.cid;
+   tc=google.accounts.oauth2.initTokenClient({client_id:cfg.cid,scope:SCOPES,
+    callback:r=>{if(r.error)return pend&&pend.rej(hint(r.error,r.error_description));
+     tok={t:r.access_token,exp:Date.now()+(Number(r.expires_in||3600)-90)*1000};sess.set('tok',tok);pend&&pend.res()},
+    error_callback:e=>pend&&pend.rej(new Error(e.type==='popup_closed'?'Giriş penceresi kapatıldı.':e.type==='popup_failed_to_open'?'Tarayıcı açılır pencereyi engelledi. Bu site için pop-up iznini açıp tekrar deneyin.':'Giriş hatası: '+(e.type||'bilinmiyor')))})}
+  pend={res,rej};
+  tc.requestAccessToken({prompt:tok?'':'consent'})})}
+/* Not: Safari pop-up'ı yalnızca dokunma olayının içinde açar; bu yüzden her butonun ilk işi needGoogle() çağırmaktır. */
+function needGoogle(){if(tokValid())return Promise.resolve();return loginP||(loginP=login().then(loadUser).finally(()=>{loginP=null}))}
+const connect=()=>needGoogle();
+async function loadUser(){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok.t}});const u=await r.json();me={name:u.name||'',email:u.email||''}}catch{}chips()}
+
+/* ================= API yardımcıları ================= */
+async function g(url,o={}){
+ for(let attempt=0;attempt<2;attempt++){
+  await needGoogle();
+  const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json',...o.headers}});
+  if(r.status===401&&attempt===0){tok=null;sess.del('tok');continue}
+  if(!r.ok){const e=await r.json().catch(()=>({}));let m=e.error?.message||('HTTP '+r.status);
+   if(/has not been used|is disabled/i.test(m))m+=' → İlgili API’yi Google Cloud’da etkinleştirin (APIs & Services → Library).';
+   if(/insufficient/i.test(m))m+=' → Çıkış yapıp tekrar bağlanın ve tüm izinleri işaretleyin.';
+   throw new Error(m)}
+  return o.raw?r.text():(r.status===204?{}:r.json())}}
+
+const MODELS=['gemini-3.8-flash','gemini-3.5-flash','gemini-2.5-flash'];
+async function gem(body){
+ if(!cfg.key)throw new Error('Önce Kurulum sekmesinden Gemini API anahtarını girin.');
+ const list=[cfg.model,...MODELS].filter((m,i,a)=>m&&a.indexOf(m)===i);let last;
+ for(const m of list){
+  let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify(body)})}
+  catch{throw new Error('Gemini’ye ulaşılamadı. İnternet bağlantısını kontrol edin.')}
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){if(m!==cfg.model){cfg.model=m;store.set('cfg',cfg);const el=$('#mdl');if(el)el.value=m}return j}
+  last=new Error((j.error&&j.error.message)||('Gemini HTTP '+r.status));
+  if(r.status===400&&/API key/i.test(last.message))throw new Error('Gemini API anahtarı geçersiz. Kurulum sekmesinden kontrol edin.');
+  if(!(r.status===404||/not found|no longer|not supported|deprecat/i.test(last.message)))throw last}
+ throw last}
+const txt=j=>((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
+const gjson=async p=>{const t=txt(await gem({contents:[{role:'user',parts:[{text:p}]}],generationConfig:{responseMimeType:'application/json'}}));return JSON.parse(t.replace(/^```json\s*|```\s*$/g,''))};
+const gtext=async p=>txt(await gem({contents:[{role:'user',parts:[{text:p}]}]}));
+
+/* ================= DRIVE ================= */
+const CATS=['Dersler','Projeler','Faturalar','Kişisel','Diğer'],DF='https://www.googleapis.com/drive/v3/files',FOLDER='application/vnd.google-apps.folder';
+async function drivePlan(){
+ const q=encodeURIComponent(`'root' in parents and trashed=false and mimeType!='${FOLDER}'`);
+ const files=(await g(`${DF}?q=${q}&pageSize=100&orderBy=${encodeURIComponent('modifiedTime desc')}&fields=${encodeURIComponent('files(id,name,mimeType,modifiedTime)')}`)).files||[];
+ let n=0;
+ const rich=await Promise.all(files.map(async f=>{let s='';
+  if(f.mimeType==='application/vnd.google-apps.document'&&n++<30){try{s=(await g(`${DF}/${f.id}/export?mimeType=text/plain`,{raw:1})).replace(/\s+/g,' ').slice(0,400)}catch{}}
+  return{...f,s}}));
+ const cat={};
+ for(let i=0;i<rich.length;i+=40){const b=rich.slice(i,i+40);
+  const out=await gjson(`Her dosyayı yalnızca şu kategorilerden birine ata: ${CATS.join(', ')}.
+Dersler: ders notu, ödev, sunum, sınav, akademik. Projeler: iş, yazılım, tasarım projesi. Faturalar: fatura, makbuz, dekont, sözleşme, bütçe. Kişisel: fotoğraf, CV, kimlik, seyahat, günlük. Emin değilsen Diğer.
+Dosyalar: ${JSON.stringify(b.map(f=>({id:f.id,ad:f.name,tur:f.mimeType,ozet:f.s})))}
+Sadece JSON dizi döndür: [{"id":"...","category":"..."}]`);
+  out.forEach(o=>cat[o.id]=o.category)}
+ return rich.map(f=>{const c=CATS.includes(cat[f.id])?cat[f.id]:'Diğer',d=(f.modifiedTime||new Date().toISOString()).slice(0,10),
+  clean=f.name.replace(/^\d{4}-\d{2}-\d{2}_[^_]+_/,'').replace(/[\\/:*?"<>|]/g,'-');
+  return{id:f.id,oldName:f.name,newName:`${d}_${c}_${clean}`,folder:c}})}
+async function driveApply(items){
+ const cache={};let ok=0;const bad=[];
+ const folder=async n=>{if(cache[n])return cache[n];
+  const r=await g(`${DF}?q=${encodeURIComponent(`name='${n}' and mimeType='${FOLDER}' and 'root' in parents and trashed=false`)}&fields=files(id)`);
+  let id=r.files&&r.files[0]&&r.files[0].id;
+  if(!id)id=(await g(DF,{method:'POST',body:JSON.stringify({name:n,mimeType:FOLDER,parents:['root']})})).id;
+  return cache[n]=id};
+ for(const it of items){try{const fid=await folder(it.folder);
+  await g(`${DF}/${it.id}?addParents=${fid}&removeParents=root`,{method:'PATCH',body:JSON.stringify({name:it.newName})});ok++}catch(e){bad.push(it.oldName+': '+e.message)}}
+ return`${ok} dosya düzenlendi.`+(bad.length?` ${bad.length} hata: ${bad.slice(0,3).join('; ')}`:'')}
+
+/* ================= CLASSROOM ================= */
+const CR='https://classroom.googleapis.com/v1/courses';
+async function classroom(){
+ const cs=(await g(`${CR}?courseStates=ACTIVE&studentId=me&pageSize=30`)).courses||[];
+ const A=[],N=[];
+ await Promise.all(cs.map(async c=>{const b=`${CR}/${c.id}`;
+  const [w,s,a]=await Promise.all([g(b+'/courseWork?pageSize=30&orderBy=dueDate%20desc'),g(b+'/courseWork/-/studentSubmissions?userId=me&pageSize=100'),g(b+'/announcements?pageSize=5')].map(p=>p.catch(()=>({}))));
+  const st={};(s.studentSubmissions||[]).forEach(x=>st[x.courseWorkId]=x.state);
+  (w.courseWork||[]).forEach(x=>{
+   const due=x.dueDate?new Date(Date.UTC(x.dueDate.year,x.dueDate.month-1,x.dueDate.day,x.dueTime?(x.dueTime.hours||0):23,x.dueTime?(x.dueTime.minutes||0):59)).toISOString():null;
+   const state=st[x.id]||'NEW',done=state==='TURNED_IN'||state==='RETURNED';
+   const urgency=done?'Tamamlanan':(!due?'Yaklaşan':(new Date(due)<Date.now()+72*36e5?'Kritik':'Yaklaşan'));
+   if(urgency==='Kritik'&&Date.now()-new Date(due)>30*864e5)return;
+   A.push({id:x.id,courseId:c.id,courseName:c.name,title:x.title||'(başlıksız)',dueAt:due,link:x.alternateLink,urgency,state})});
+  (a.announcements||[]).forEach(x=>N.push({courseName:c.name,text:(x.text||'').slice(0,400),time:x.updateTime||'',link:x.alternateLink}))}));
+ A.sort((x,y)=>(x.dueAt||'9').localeCompare(y.dueAt||'9'));N.sort((x,y)=>y.time.localeCompare(x.time));
+ return{A,N:N.slice(0,8)}}
+async function analyze(courseId,id){
+ const b=`${CR}/${courseId}`;
+ const [c,w]=await Promise.all([g(b),g(`${b}/courseWork/${id}`)]);
+ const mats=(w.materials||[]).map(m=>(m.driveFile&&m.driveFile.driveFile&&m.driveFile.driveFile.title)||(m.link&&m.link.title)||(m.youtubeVideo&&m.youtubeVideo.title)).filter(Boolean).join(', ');
+ const due=w.dueDate?`${w.dueDate.day}/${w.dueDate.month}/${w.dueDate.year}`:'belirtilmemiş';
+ const analysis=await gtext(`Bir öğrenci için ödev analizi yap. Bugün: ${new Date().toISOString().slice(0,10)}.
+Ders: ${c.name}\nBaşlık: ${w.title}\nYönerge: ${w.description||'(yok)'}\nTeslim: ${due}\nPuan: ${w.maxPoints||'-'}\nEkler: ${mats||'yok'}
+Türkçe Markdown ile şu bölümleri yaz: ## Özet, ## Gereksinimler, ## Hocaya sorulabilecekler, ## Çalışma planı (bugünden teslime günlere bölünmüş, süreli), ## Ödev taslağı (başlıklı iskelet).`);
+ return{title:w.title,courseName:c.name,due,analysis}}
+
+/* ================= GMAIL ================= */
+const GM='https://gmail.googleapis.com/gmail/v1/users/me',H=(p,n)=>((p&&p.headers)||[]).find(h=>h.name.toLowerCase()===n)?.value||'';
+const b64d=s=>s?new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))):'';
+function bodyOf(p){if(!p)return'';if(p.mimeType==='text/plain'&&p.body&&p.body.data)return b64d(p.body.data);
+ for(const x of p.parts||[]){const t=bodyOf(x);if(t)return t}
+ return p.mimeType==='text/html'&&p.body&&p.body.data?b64d(p.body.data).replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' '):''}
+async function emails(q='is:unread newer_than:7d (category:primary OR is:important)',max=15){
+ const l=await g(`${GM}/messages?q=${encodeURIComponent(q)}&maxResults=${max}`);
+ return Promise.all((l.messages||[]).map(async({id})=>{const m=await g(`${GM}/messages/${id}?format=full`);const p=m.payload;
+  return{id,from:H(p,'from'),subject:H(p,'subject')||'(konu yok)',date:H(p,'date'),body:bodyOf(p).replace(/\s+/g,' ').trim().slice(0,1500)}}))}
+async function summary(){
+ const E=await emails();if(!E.length)return[];
+ const out=await gjson(`Sen bir yönetici asistanısın. Okunmamış e-postaları analiz et. Öğretmen/okul/iş bağlantılarından gelenler ve son tarihli olanlar yüksek öncelikli; bülten, reklam ve otomatik bildirimler düşük öncelikli.
+E-postalar: ${JSON.stringify(E.map((e,i)=>({i,gonderen:e.from,konu:e.subject,tarih:e.date,icerik:e.body})))}
+Türkçe JSON dizi döndür: [{"i":0,"mainIdea":"tek cümle","action":"yapılacak iş veya 'Aksiyon gerekmiyor'","priority":"Yüksek|Orta|Düşük","category":"Okul/Öğretmen|İş|Finans|Diğer"}]`);
+ const o={Yüksek:0,Orta:1,Düşük:2};
+ return out.filter(x=>E[x.i]).map(x=>({...x,...E[x.i],link:'https://mail.google.com/mail/u/0/#inbox/'+E[x.i].id})).sort((a,b)=>(o[a.priority]??3)-(o[b.priority]??3))}
+const norm=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'');
+async function findContact(name){
+ const l=await g(`${GM}/messages?q=${encodeURIComponent(`from:${name} OR to:${name}`)}&maxResults=10`);const f={};
+ await Promise.all((l.messages||[]).map(async({id})=>{const m=await g(`${GM}/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=To`);
+  ((m.payload&&m.payload.headers)||[]).forEach(h=>h.value.split(',').forEach(e=>{const x=e.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/)||e.match(/^\s*()([\w.+-]+@[\w.-]+)\s*$/);
+   if(x&&norm(x[1]+' '+x[2]).includes(norm(name)))f[x[2].toLowerCase()]=x[1].trim()}))}));
+ return Object.entries(f).slice(0,5).map(([email,name])=>({email,name}))}
+const EMAIL_RE=/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
+const b64u=s=>{let bin='';new TextEncoder().encode(s).forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)};
+async function sendMail({to,subject,body}){
+ if(!EMAIL_RE.test(to))throw new Error('Geçersiz alıcı adresi.');
+ const raw=['To: '+to,'Subject: =?UTF-8?B?'+b64u(subject.replace(/[\r\n]+/g,' '))+'?=','MIME-Version: 1.0','Content-Type: text/plain; charset="UTF-8"','Content-Transfer-Encoding: base64','',b64u(body).replace(/(.{76})/g,'$1\r\n')].join('\r\n');
+ await g(GM+'/messages/send',{method:'POST',body:JSON.stringify({raw:btoa(raw).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')})})}
+
+/* ================= Onay kartı (yazma işlemleri) ================= */
+function proposalCard(p){
+ const d=document.createElement('div');d.className='card prop';
+ if(p.type==='drive'){
+  d.innerHTML=`<b>📁 Drive düzenleme önizlemesi</b> <span class="mu">— ${p.items.length} dosya</span>
+  <div class="scroll"><table><tr><th><input type="checkbox" checked class="all" style="width:auto;margin:0"></th><th>Eski ad</th><th>Yeni ad</th><th>Klasör</th></tr>
+  ${p.items.map((i,k)=>`<tr><td><input type="checkbox" checked data-k="${k}" style="width:auto;margin:0"></td><td class="mu">${esc(i.oldName)}</td><td><b>${esc(i.newName)}</b></td><td>📁 ${esc(i.folder)}</td></tr>`).join('')}</table></div>`;
+  $('.all',d).onchange=e=>$$('[data-k]',d).forEach(c=>c.checked=e.target.checked)}
+ else d.innerHTML=`<b>✉️ E-posta taslağı</b><input class="to" value="${esc(p.to)}" placeholder="Alıcı"><input class="sb" value="${esc(p.subject)}"><textarea class="bd" rows="9">${esc(p.body)}</textarea>`;
+ const bar=document.createElement('div');bar.className='row';bar.style.marginTop='10px';
+ bar.innerHTML=`<button class="b ap">${p.type==='drive'?'Onayla ve uygula':'Onayla ve gönder'}</button><button class="b g no">Vazgeç</button><span class="st mu"></span>`;d.append(bar);
+ const st=$('.st',bar),lock=()=>{$$('button',bar).forEach(b=>b.remove());$$('input,textarea',d).forEach(i=>i.disabled=true)};
+ $('.no',bar).onclick=()=>{lock();st.textContent='İşlem iptal edildi.'};
+ $('.ap',bar).onclick=async e=>{
+  const btn=e.target;btn.disabled=true;st.className='st mu';st.textContent='Uygulanıyor…';
+  try{let m;
+   if(p.type==='drive'){const sel=$$('[data-k]:checked',d).map(c=>p.items[c.dataset.k]);if(!sel.length)throw new Error('Hiç dosya seçilmedi.');m=await driveApply(sel)}
+   else{const x={to:$('.to',d).value.trim(),subject:$('.sb',d).value,body:$('.bd',d).value};await sendMail(x);m='E-posta '+x.to+' adresine gönderildi.'}
+   lock();st.className='st ok';st.textContent='✓ '+m}
+  catch(er){btn.disabled=false;st.className='st er';st.textContent=er.message}};
+ return d}
+
+/* ================= Function calling ================= */
+const O=(props,req)=>({type:'OBJECT',properties:props,required:req}),S=d=>({type:'STRING',description:d});
+const FD=[
+ {name:'drive_plan_organization',description:'Drive ana dizinindeki dosyaları tarar, yapay zekayla kategorize eder, YYYY-AA-GG_Kategori_DosyaAdi biçiminde yeniden adlandırıp klasörlere taşıma ÖNİZLEMESİ hazırlar. Kendisi değiştirmez; kullanıcı onayı gerekir.'},
+ {name:'classroom_list_assignments',description:'Aktif Classroom sınıflarındaki ödevleri (Kritik/Yaklaşan/Tamamlanan, teslim tarihine göre sıralı) ve son duyuruları getirir.'},
+ {name:'classroom_analyze_assignment',description:'Seçilen ödevin yönergelerini analiz edip çalışma planı ve taslak üretir. Önce classroom_list_assignments çağrılmalıdır.',parameters:O({courseId:S('Sınıf kimliği'),courseWorkId:S('Ödev kimliği')},['courseId','courseWorkId'])},
+ {name:'gmail_daily_summary',description:'Okunmamış önemli e-postaları (öğretmen, okul, iş) analiz eder; gönderen, konu, ana fikir, gerekli aksiyon ve öncelik döndürür.'},
+ {name:'gmail_find_contact',description:'Geçmiş yazışmalardan isimle e-posta adresi bulur. Kullanıcı yalnızca isim verdiyse mail yazmadan önce çağır.',parameters:O({name:S('Kişinin adı')},['name'])},
+ {name:'gmail_draft_email',description:'Profesyonel e-posta taslağını kullanıcı onayına sunar. DOĞRUDAN GÖNDERMEZ. Metni sen yaz.',parameters:O({to:S('Alıcı e-posta adresi'),subject:S('Konu'),body:S('Türkçe düz metin; selamlama ve imza dahil')},['to','subject','body'])}];
+async function tool(name,a,props){
+ try{switch(name){
+  case'drive_plan_organization':{const items=await drivePlan();if(!items.length)return{status:'no_changes',message:'Ana dizinde düzenlenecek dosya yok.'};
+   props.push({type:'drive',items});const by={};items.forEach(i=>by[i.folder]=(by[i.folder]||0)+1);return{status:'awaiting_user_approval',fileCount:items.length,byCategory:by}}
+  case'classroom_list_assignments':{const{A,N}=await classroom();return{assignments:A.map(({link,...x})=>x),announcements:N}}
+  case'classroom_analyze_assignment':return await analyze(String(a.courseId),String(a.courseWorkId));
+  case'gmail_daily_summary':return{emails:(await summary()).map(({body,link,...x})=>x)};
+  case'gmail_find_contact':return{matches:await findContact(String(a.name))};
+  case'gmail_draft_email':if(!EMAIL_RE.test(String(a.to)))return{error:'Geçersiz alıcı adresi; önce gmail_find_contact kullan veya kullanıcıdan iste.'};
+   props.push({type:'mail',to:String(a.to),subject:String(a.subject),body:String(a.body)});return{status:'awaiting_user_approval'};
+  default:return{error:'Bilinmeyen araç'}}}catch(e){return{error:e.message}}}
+const sys=()=>`Sen "${me.name||'kullanıcı'}" (${me.email}) için çalışan, Türkçe konuşan kişisel yapay zeka asistanısın. Bugün: ${new Date().toISOString().slice(0,10)}.
+Drive, Classroom ve Gmail üzerinde araçlarla işlem yaparsın; hangi aracı çağıracağına sen karar ver.
+KURALLAR: Yazma işlemlerini (Drive düzenleme, e-posta gönderme) doğrudan yapamazsın; araçlar kullanıcıya onay kartı gösterir, bunu kısaca belirt. Kullanıcı yalnızca isim verdiyse önce gmail_find_contact çağır; birden çok eşleşme varsa sor, hiç yoksa adres iste. E-postaları nazik, profesyonel ve kısa yaz (imza: ${me.name||'Ad Soyad'}). "Haftalık rapor" için hem classroom_list_assignments hem gmail_daily_summary çağırıp tek özet sun. Ödevleri aciliyet sırasıyla (Kritik, Yaklaşan, Tamamlanan) ve tarihleriyle göster. Markdown kullan; araçlardan gelmeyen bilgiyi uydurma.`;
+async function ask(text,h){
+ const n=h.length;h.push({role:'user',parts:[{text}]});const props=[];
+ try{for(let i=0;i<7;i++){
+  const j=await gem({systemInstruction:{parts:[{text:sys()}]},tools:[{functionDeclarations:FD}],contents:h});
+  const c=j.candidates&&j.candidates[0]&&j.candidates[0].content;
+  if(!c||!c.parts)throw new Error('Model boş yanıt döndürdü'+(j.promptFeedback?' (içerik filtresi).':'.'));
+  h.push(c);
+  const calls=c.parts.filter(p=>p.functionCall);
+  if(!calls.length)return{text:txt(j)||'İşlem tamamlandı.',props};
+  const parts=[];for(const p of calls)parts.push({functionResponse:{name:p.functionCall.name,response:{result:await tool(p.functionCall.name,p.functionCall.args||{},props)}}});
+  h.push({role:'user',parts})}
+  return{text:'İşlem tamamlandı.',props}}catch(e){h.length=n;throw e}}
+
+/* ================= Sohbet ================= */
+const log=$('#log'),hist=[];
+const SUG=["Drive'ımı düzenle","Bu haftaki ödevlerimi ve önemli maillerimi raporla","Teslimi en yakın ödevim için çalışma planı çıkar","Hocaya ödev teslimi hakkında nazik bir mail yaz"];
+function hero(){log.innerHTML=`<div class="hero"><div class="big">✦</div><h2>Merhaba${me.name?' '+esc(me.name.split(' ')[0]):''}, ne yapalım?</h2><p class="mu">Drive, Classroom ve Gmail işlerini doğal dille söyle.</p><div class="chips2">${SUG.map(s=>`<button class="b g">${esc(s)}</button>`).join('')}</div></div>`;
+ $$('.chips2 button',log).forEach(b=>b.onclick=()=>send(b.textContent))}
+hero();
+async function send(t){t=t.trim();if(!t)return;
+ const gp=needGoogle();                       // dokunma olayının içinde başlat (pop-up engeli olmasın)
+ $('#q').value='';if($('.hero',log))log.innerHTML='';
+ log.insertAdjacentHTML('beforeend',`<div class="u"><div>${esc(t)}</div></div>`);
+ const a=document.createElement('div');a.className='a mu';a.textContent='⏳ Düşünüyor, gerekirse servisleri çağırıyor…';log.append(a);log.scrollTop=1e9;
+ $('#send').disabled=true;
+ try{await gp;const r=await ask(t,hist);a.className='a';a.innerHTML=md(r.text);r.props.forEach(p=>a.append(proposalCard(p)))}
+ catch(e){a.className='a er';a.textContent='⚠️ '+e.message}
+ $('#send').disabled=false;log.scrollTop=1e9}
+$('#f').onsubmit=e=>{e.preventDefault();send($('#q').value)};
+
+/* ================= Paneller ================= */
+$('#scan').onclick=async e=>{const b=e.currentTarget,gp=needGoogle();busy(b,1,'Taranıyor ve sınıflandırılıyor…');const o=$('#drv');o.innerHTML='';
+ try{await gp;const items=await drivePlan();items.length?o.append(proposalCard({type:'drive',items})):o.innerHTML='<p class="mu">Ana dizinde düzenlenecek dosya yok. 🎉</p>'}
+ catch(er){o.innerHTML=errBox(er)}busy(b,0)};
+
+async function loadCls(e){const b=e&&e.currentTarget,gp=needGoogle();b&&busy(b,1,'Yükleniyor…');const o=$('#cls');o.innerHTML='<p class="mu">⏳ Yükleniyor…</p>';
+ try{await gp;const{A,N}=await classroom();
+  const col=(k,c)=>{const l=A.filter(x=>x.urgency===k);return`<div class="col ${c}"><b>${k}</b> <span class="mu">(${l.length})</span>${l.map(x=>`<div class="it"><div class="mu">${esc(x.courseName)}</div><b>${esc(x.title)}</b><div class="mu">⏰ ${fmt(x.dueAt)}</div><div class="row" style="margin-top:6px"><button class="b g s an" data-c="${esc(x.courseId)}" data-i="${esc(x.id)}">✨ Analiz et</button>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noreferrer">Aç ↗</a>`:''}</div></div>`).join('')||'<p class="mu">Ödev yok</p>'}</div>`};
+  o.innerHTML=`<div class="cols">${col('Kritik','k')}${col('Yaklaşan','y')}${col('Tamamlanan','t')}</div><div id="ana"></div><h3>Son duyurular</h3>${N.map(x=>`<div class="card"><div class="mu">${esc(x.courseName)} · ${x.time?new Date(x.time).toLocaleDateString('tr-TR'):''}</div>${esc(x.text)} ${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noreferrer">↗</a>`:''}</div>`).join('')||'<p class="mu">Duyuru yok</p>'}`;
+  $$('.an',o).forEach(bt=>bt.onclick=async()=>{const gp2=needGoogle(),z=$('#ana');z.innerHTML='<p class="mu">⏳ Analiz ediliyor…</p>';
+   try{await gp2;const r=await analyze(bt.dataset.c,bt.dataset.i);z.innerHTML=`<div class="card"><h3 style="margin-top:0">📚 ${esc(r.title)}</h3>${md(r.analysis)}</div>`;z.scrollIntoView({behavior:'smooth'})}catch(er){z.innerHTML=errBox(er)}})}
+ catch(er){o.innerHTML=errBox(er)}b&&busy(b,0)}
+$('#clsr').onclick=loadCls;
+
+$('#sum').onclick=async e=>{const b=e.currentTarget,gp=needGoogle();busy(b,1,'Analiz ediliyor…');const o=$('#sumo');o.innerHTML='';
+ try{await gp;const E=await summary();
+  o.innerHTML=E.length?`<div class="card xs" style="padding:0"><table><tr><th>Öncelik</th><th>Gönderen</th><th>Konu</th><th>Ana fikir</th><th>Gerekli aksiyon</th><th></th></tr>${E.map((x,k)=>`<tr><td><span class="badge ${esc(x.priority)}">${esc(x.priority)}</span><div class="mu">${esc(x.category)}</div></td><td>${esc(x.from)}</td><td><a href="${esc(x.link)}" target="_blank" rel="noreferrer">${esc(x.subject)}</a></td><td>${esc(x.mainIdea)}</td><td><b>${esc(x.action)}</b></td><td><button class="b g s rp" data-k="${k}">↩︎ Yanıtla</button></td></tr>`).join('')}</table></div>`:'<p class="mu">Önemli okunmamış e-posta yok. 🎉</p>';
+  $$('.rp',o).forEach(bt=>bt.onclick=()=>{const x=E[bt.dataset.k],m=x.from.match(/<([^>]+)>/),addr=m?m[1]:x.from;
+   tab('chat');send(`Şu e-postaya nazik ve profesyonel bir yanıt taslağı hazırla. Alıcı: ${addr}. Konu: "${x.subject}". E-postanın ana fikri: ${x.mainIdea}. Yapılması gereken: ${x.action}.`)})}
+ catch(er){o.innerHTML=errBox(er)}busy(b,0)};
+$('#draft').onclick=async e=>{const b=e.currentTarget,c=$('#cmd').value.trim();if(!c)return;const gp=needGoogle();busy(b,1,'Yazılıyor…');const o=$('#dro');o.innerHTML='';
+ try{await gp;const r=await ask(c,[]);r.props.length?r.props.forEach(p=>o.append(proposalCard(p))):o.innerHTML=`<div class="a">${md(r.text)}</div>`}
+ catch(er){o.innerHTML=errBox(er)}busy(b,0)};
+
+/* ================= Kurulum ================= */
+const org=location.origin;
+$('#origin').textContent=org;
+$('#originWarn').innerHTML=(location.protocol==='file:'||org==='null')?'<span class="er">⚠️ Sayfa dosya olarak açılmış. Google girişi için https:// adresinden (ör. GitHub Pages) açmalısın.</span>':
+ (location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))?'<span class="er">⚠️ Adres http:// ile başlıyor; https:// kullan.</span>':'';
+$('#copyOrigin').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(org);b.textContent='Kopyalandı ✓'}catch{b.textContent='Adrese uzun basıp kopyala'}};
+$('#cid').value=cfg.cid||'';$('#key').value=cfg.key||'';$('#mdl').value=cfg.model||'';
+$('#tG').onclick=async e=>{const b=e.currentTarget,r=$('#gRes');
+ cfg.cid=$('#cid').value.trim();
+ if(!/\.apps\.googleusercontent\.com$/.test(cfg.cid)){r.className='er';r.textContent='Client ID “…apps.googleusercontent.com” ile bitmeli.';return}
+ store.set('cfg',cfg);tc=null;chips();
+ const gp=needGoogle();busy(b,1,'Bağlanıyor…');r.className='mu';r.textContent='';
+ try{await gp;r.className='ok';r.textContent='✓ Bağlandı: '+(me.email||'Google')}catch(er){r.className='er';r.textContent=er.message}busy(b,0)};
+$('#tK').onclick=async e=>{const b=e.currentTarget,r=$('#kRes');
+ cfg.key=$('#key').value.trim();cfg.model=$('#mdl').value.trim();store.set('cfg',cfg);chips();
+ busy(b,1,'Test ediliyor…');r.className='mu';r.textContent='';
+ try{const t=await gtext('Sadece "tamam" yaz.');r.className='ok';r.textContent='✓ Çalışıyor ('+(cfg.model||MODELS[0])+')';$('#mdl').value=cfg.model||''}
+ catch(er){r.className='er';r.textContent=er.message}busy(b,0)};
+$('#reset').onclick=()=>{if(!confirm('Kayıtlı Client ID, Gemini anahtarı ve oturum silinsin mi?'))return;
+ store.del('cfg');sess.del('tok');cfg={};tok=null;me={name:'',email:''};tc=null;$('#cid').value=$('#key').value=$('#mdl').value='';chips();hero()};
+
+/* ================= Başlangıç ================= */
+chips();
+if(tokValid())loadUser().then(hero);
+if(!cfg.cid||!cfg.key)tab('set');
+if('serviceWorker'in navigator){/* çevrimdışı önbellek gerekmiyor */}
+</script>
+</body>
+</html>
